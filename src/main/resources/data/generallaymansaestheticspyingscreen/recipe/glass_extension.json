@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WCW",
+    "WNW",
+    "WRW"
+  ],
+  "key": {
+    "W": "minecraft:glass",
+    "C": "minecraft:gold_ingot",
+    "N": "minecraft:ender_pearl",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "generallaymansaestheticspyingscreen:block_glass",
+    "count": 1
+  }
+}

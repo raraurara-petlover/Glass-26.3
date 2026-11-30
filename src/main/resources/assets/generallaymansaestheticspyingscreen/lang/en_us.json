@@ -1,0 +1,20 @@
+{
+    "block.generallaymansaestheticspyingscreen.block_glass": "GLASS Extension",
+    "block.generallaymansaestheticspyingscreen.block_glass_projector": "GLASS Projector",
+    "block.generallaymansaestheticspyingscreen.block_glass_wireless": "GLASS Wireless Extension",
+    "block.generallaymansaestheticspyingscreen.block_glass_phantom": "GLASS Phantom Extension",
+    "block.generallaymansaestheticspyingscreen.block_glass_terminal": "GLASS Terminal",
+
+    "glass.gui.channelName": "Channel Name",
+    "glass.gui.publicChannel": "Public Channel",
+
+    "glass.gui.availableChannels": "Available Channels",
+    "glass.gui.public": "(Public)",
+
+    "glass.gui.availableProjectors": "Available Projectors",
+    "glass.gui.notSet": "<Not Set>",
+
+    "glass.gui.wirelessExtensionOrder": "Wireless Extension Order",
+
+    "sound.generallaymansaestheticspyingscreen.amb": "GLASS hums"
+}
