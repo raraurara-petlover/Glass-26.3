@@ -27,6 +27,15 @@
   vanilla's `EndCrystalModel` with `submitModel`. The crystal now bobs slightly (vanilla behaviour) and its placement
   offset was computed, not tested; adjust the `translate(0, -0.45, 0)` in `TileEntityGlassRenderer#submit` if needed.
 
+## Second in-game run (Sodium 0.9.4 + Iris 1.12.3)
+- Entered a world and placed blocks; the crystal fix held.
+- Crash: `Render pass color attachment count must match pipeline color target state count` when drawing the feed.
+  The opaque `GlassPipelines.FEED` never declared a colour target (vanilla uses `ColorTargetState.DEFAULT`). Fixed.
+  While an Iris shader pack was on, Iris skipped the draw (hiding the bug); turning shaders off exposed it.
+- Iris shader packs: Iris swaps the shaders of every pipeline it has no mapping for and skips the draw, so the feed
+  cannot render under a shader pack. `IrisCompat` (reflection, no hard dependency) turns the feed off while a pack is
+  active. Glass planes still draw. Test the feed with shaders disabled.
+
 ## Known gaps / simplifications
 1. Oblique near-plane clipping of the feed camera was dropped (26.3 uses reversed-Z; the old math assumes standard depth).
    Geometry between the remote camera and the terminal may show up in the feed.
@@ -34,7 +43,8 @@
 3. Phantom glass overlay is a flat tinted veil, not the tiled block sprite.
 4. Chunk-visibility state is no longer snapshotted around the feed pass (the old fields no longer exist), so each active
    feed costs an extra full level extract+render and an extra re-extract of the main frame. Expect an FPS hit.
-5. The removed dev harness (`DevAutoTest`) is gone; `/glasstest` still exists with -Dglass.devtest=true.
+5. Feed does not render under Iris shader packs (see above).
+6. The removed dev harness (`DevAutoTest`) is gone; `/glasstest` still exists with -Dglass.devtest=true.
 
 ## Most likely runtime failure points (unverifiable without running the game)
 - Shader / pipeline: `glass_feed.fsh` and `GlassPipelines` (bind groups, includes). Errors appear at resource reload.

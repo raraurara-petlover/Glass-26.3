@@ -9,6 +9,7 @@ import java.util.Iterator;
 import java.util.Map;
 import me.ichun.mods.glass.GeneralLaymansAestheticSpyingScreen;
 import me.ichun.mods.glass.client.core.EventHandlerClient;
+import me.ichun.mods.glass.client.core.IrisCompat;
 import me.ichun.mods.glass.client.sound.SoundGlassAmbience;
 import me.ichun.mods.glass.common.tileentity.TileEntityGlassBase;
 import net.minecraft.client.DeltaTracker;
@@ -61,6 +62,14 @@ public class FeedRenderManager {
 
       GameRenderState grs = mc.gameRenderer.gameRenderState();
       if (!grs.shouldRenderLevel) {
+         return;
+      }
+
+      if (IrisCompat.shaderPackActive()) {
+         // Iris would skip our feed pipeline anyway; don't pay for feed passes, and drop the textures.
+         if (!feeds.isEmpty()) {
+            releaseAll();
+         }
          return;
       }
 

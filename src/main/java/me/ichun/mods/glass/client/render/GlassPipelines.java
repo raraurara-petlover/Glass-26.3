@@ -31,6 +31,7 @@ public class GlassPipelines {
       .withFragmentShader(FEED_SHADER)
       .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
       .withPrimitiveTopology(PrimitiveTopology.QUADS)
+      .withColorTargetState(ColorTargetState.DEFAULT) // required: the render pass has 1 colour attachment
       .withDepthStencilState(DepthStencilState.DEFAULT)
       .build();
 
