@@ -11,7 +11,8 @@ import me.ichun.mods.glass.common.tileentity.TileEntityGlassMaster;
 import me.ichun.mods.glass.common.tileentity.TileEntityGlassWireless;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.object.crystal.EndCrystalModel;
+import net.minecraft.client.renderer.entity.state.EndCrystalRenderState;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
@@ -36,13 +37,11 @@ public class TileEntityGlassRenderer<T extends TileEntityGlassBase> implements B
    public static final Identifier ENDER_CRYSTAL_TEXTURES = Identifier.withDefaultNamespace("textures/entity/end_crystal/end_crystal.png");
    private static final float SIN_45 = (float)Math.sin((Math.PI / 4D));
    private static final float HALF_SIZE = 0.501F;
-   private final ModelPart crystalGlass;
-   private final ModelPart crystalCube;
+   private final EndCrystalModel crystalModel;
 
    public TileEntityGlassRenderer(BlockEntityRendererProvider.Context context) {
-      ModelPart root = context.bakeLayer(ModelLayers.END_CRYSTAL);
-      this.crystalGlass = root.getChild("glass");
-      this.crystalCube = root.getChild("cube");
+      // 26.3: the crystal is a nested model (outer_glass > inner_glass > cube) driven by EndCrystalModel#setupAnim.
+      this.crystalModel = new EndCrystalModel(context.bakeLayer(ModelLayers.END_CRYSTAL));
    }
 
    @Override
@@ -71,6 +70,13 @@ public class TileEntityGlassRenderer<T extends TileEntityGlassBase> implements B
       } else if (te instanceof TileEntityGlassWireless wireless) {
          state.kind = GlassRenderState.Kind.WIRELESS;
          state.crystalSpin = ((float)wireless.ticks + partialTick) * (1.2F + (float)wireless.users * 10.0F);
+         if (state.crystal == null) {
+            state.crystal = new EndCrystalRenderState();
+         }
+         // EndCrystalModel spins at ageInTicks * 3 degrees; keep the old spin rate (crystalSpin degrees).
+         state.crystal.ageInTicks = state.crystalSpin / 3.0F;
+         state.crystal.showsBottom = false;
+         state.crystal.lightCoords = state.lightCoords;
       } else {
          state.kind = GlassRenderState.Kind.BASE;
       }
@@ -238,17 +244,10 @@ public class TileEntityGlassRenderer<T extends TileEntityGlassBase> implements B
          pose.popPose();
       } else if (state.kind == GlassRenderState.Kind.WIRELESS) {
          pose.pushPose();
-         float scale = 0.3F;
-         pose.translate(0.0F, -0.15F, 0.0F);
-         pose.scale(scale, scale, scale);
-         RenderType crystal = RenderTypes.entityCutout(ENDER_CRYSTAL_TEXTURES);
-         pose.rotate(Axis.YP.rotationDegrees(state.crystalSpin));
-         pose.rotate((new Quaternionf()).setAngleAxis(((float)Math.PI / 3F), SIN_45, 0.0F, SIN_45));
-         collector.submitModelPart(this.crystalGlass, pose, crystal, state.lightCoords, OverlayTexture.NO_OVERLAY, null);
-         pose.scale(0.875F, 0.875F, 0.875F);
-         pose.rotate((new Quaternionf()).setAngleAxis(((float)Math.PI / 3F), SIN_45, 0.0F, SIN_45));
-         pose.rotate(Axis.YP.rotationDegrees(state.crystalSpin));
-         collector.submitModelPart(this.crystalCube, pose, crystal, state.lightCoords, OverlayTexture.NO_OVERLAY, null);
+         // The model's outer glass sits about 1 block above its origin (bobbing +-0.2); centre it near the block middle.
+         pose.translate(0.0D, -0.45D, 0.0D);
+         pose.scale(0.3F, 0.3F, 0.3F);
+         collector.submitModel(this.crystalModel, state.crystal, pose, ENDER_CRYSTAL_TEXTURES, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
          pose.popPose();
       }
 

@@ -20,6 +20,13 @@
   It now overrides correctly and checks all six neighbours instead of one. Test that glass still lights/unlights
   consistently, including after breaking a block in the middle of a run.
 
+## First in-game run (NeoForge 26.3.0.119)
+- The Actions-built jar loaded, registered, and reached the resource reload with no shader/pipeline errors logged.
+- Crash found: `Can't find part glass` in `TileEntityGlassRenderer.<init>`. 26.3's end crystal model is nested
+  (`outer_glass > inner_glass > cube`, plus `base`) and animated by `EndCrystalModel#setupAnim`. The renderer now uses
+  vanilla's `EndCrystalModel` with `submitModel`. The crystal now bobs slightly (vanilla behaviour) and its placement
+  offset was computed, not tested; adjust the `translate(0, -0.45, 0)` in `TileEntityGlassRenderer#submit` if needed.
+
 ## Known gaps / simplifications
 1. Oblique near-plane clipping of the feed camera was dropped (26.3 uses reversed-Z; the old math assumes standard depth).
    Geometry between the remote camera and the terminal may show up in the feed.

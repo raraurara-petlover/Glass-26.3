@@ -23,6 +23,7 @@ public class GlassRenderState extends BlockEntityRenderState {
 
    // wireless: crystal
    public float crystalSpin;
+   public net.minecraft.client.renderer.entity.state.EndCrystalRenderState crystal;
 
    /** A set of planes to draw: either one quad per face, or a triangle strip fan towards linked wireless blocks. */
    public static class Planes {
